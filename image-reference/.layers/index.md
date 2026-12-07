@@ -16,7 +16,7 @@ requires: "0.4.0"
 
 # Nommer une image : registre, tag, digest
 
-Vous avez jusqu'ici écrit des noms courts, et Docker complétait le reste pour vous. Pour publier une image, il faut savoir lire l'adresse entière.
+Un nom court suffit souvent : Docker complète le reste. Pour publier une image, il faut savoir lire l'adresse entière.
 
 ## Lire un nom complet : registre, dépôt, tag
 
@@ -37,7 +37,7 @@ Un **dépôt** (*repository*, le mot qu'affichent les commandes de Docker) rasse
 | `alpine` | `docker.io/library/alpine:latest` | le tag `latest` |
 | `localhost:5000/app:1.0` | `localhost:5000/app:1.0` | aucune : le début du nom désigne un registre, parce qu'il contient `:` ou `.`, ou qu'il vaut `localhost` |
 
-Le tag `latest` n'a rien de magique : c'est le nom par défaut, et il ne garantit pas que l'image soit la plus récente. C'est pourquoi les cours de ce parcours lancent toujours leurs images avec un tag explicite, plutôt que `latest`.
+Le tag `latest` n'a rien de magique : c'est le nom par défaut, et il ne garantit pas que l'image soit la plus récente. C'est pourquoi on lance une image avec un tag explicite, plutôt que `latest`.
 
 ## Le nom court et le nom complet désignent la même image
 
@@ -66,16 +66,16 @@ La dernière ligne donne le nom que Docker a compris, et `Image is up to date` d
 Une image n'a pas de nom en elle-même : un tag est une étiquette posée dessus. Le mot a deux sens que l'on croise partout : la fin du nom, comme `3.22`, et, dans la commande `docker tag`, le nom entier. `docker tag` pose donc une étiquette de plus, et `docker images` les liste. Posez une seconde étiquette sur la même image, puis comparez :
 
 ```exec
-docker tag alpine:3.22 layers-l4-demo:1
-docker images layers-l4-demo
+docker tag alpine:3.22 ma-demo:1
+docker images ma-demo
 docker images alpine:3.22
 ```
 
 Les deux noms affichent le même identifiant de l'image sur votre machine, dans la colonne `IMAGE ID` (`ID` sur les versions récentes de Docker). Ces deux noms désignent donc une seule image, et rien n'a été copié :
 
 ```text
-REPOSITORY       TAG       IMAGE ID       CREATED       SIZE
-layers-l4-demo   1         2e0b81d60597   2 weeks ago   26.1MB
+REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
+ma-demo      1         2e0b81d60597   2 weeks ago   26.1MB
 REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
 alpine       3.22      2e0b81d60597   2 weeks ago   26.1MB
 ```
@@ -83,7 +83,7 @@ alpine       3.22      2e0b81d60597   2 weeks ago   26.1MB
 Retirez maintenant votre étiquette. `docker rmi`, l'abrégé de `docker image rm`, retire un nom, et ne supprime l'image que s'il ne lui en reste aucun :
 
 ```exec
-docker rmi layers-l4-demo:1
+docker rmi ma-demo:1
 ```
 
 Docker répond `Untagged` : l'étiquette est partie, et l'image `alpine:3.22` n'a pas bougé.
