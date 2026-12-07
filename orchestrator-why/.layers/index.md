@@ -29,24 +29,24 @@ Quatre situations posent problème dès que l'application devient importante. Le
 
 La politique `restart` n'aide que pour une partie de la première ligne : elle relance un conteneur qui s'arrête, mais sur la même machine. Si la machine tombe, elle tombe avec.
 
-## Le constater
+## Deux serveurs sur un même port
 
 La deuxième ligne se voit tout de suite. Lancez un serveur web sur le port 28390 :
 
 ```exec
-docker run -d --name layers-l9-copie1 -p 28390:80 nginx:1.30-alpine
+docker run -d --name web-copie1 -p 28390:80 nginx:1.30-alpine
 ```
 
 Essayez maintenant d'en lancer une seconde copie sur le même port, pour répartir la charge. Docker va-t-il accepter ? Faites votre prévision avant de valider :
 
 ```exec
-docker run -d --name layers-l9-copie2 -p 28390:80 nginx:1.30-alpine
+docker run -d --name web-copie2 -p 28390:80 nginx:1.30-alpine
 ```
 
 Docker refuse, avec un message qui contient `port is already allocated`. Sur une machine, un port n'a qu'un seul propriétaire : pour avoir deux copies, il faudrait un second port et quelque chose devant pour répartir les requêtes. C'est précisément ce qu'un orchestrateur prend en charge. Rangez ces deux conteneurs ; le second existe, même s'il n'a pas pu démarrer :
 
 ```exec
-docker rm -f layers-l9-copie1 layers-l9-copie2
+docker rm -f web-copie1 web-copie2
 ```
 
 ## L'idée : un état voulu
@@ -84,7 +84,7 @@ Deux outils dominent, et ils partagent cette idée. Il vaut mieux commencer par 
 | Écosystème | modeste | immense : c'est le standard de l'industrie |
 | Convient à | une petite équipe, un petit cluster | une grande plateforme, beaucoup d'équipes |
 
-Ce parcours utilise Swarm, qui est intégré à Docker, et réutilise ce que vous savez de Compose. Les notions d'état voulu, de réplique et de mise à jour progressive se retrouvent telles quelles dans Kubernetes, qui n'est pas traité ici.
+Swarm est intégré à Docker et reprend la syntaxe de Compose. Les notions d'état voulu, de réplique et de mise à jour progressive se retrouvent telles quelles dans Kubernetes, qui n'est pas traité ici.
 
 ## Il n'en faut pas toujours
 

@@ -1,6 +1,6 @@
 ---
 title: "Pourquoi les conteneurs"
-description: "Ce qu'est un conteneur, le problème qu'il résout, et pourquoi on apprend à s'en servir avec Docker."
+description: "Ce qu'est un conteneur, le problème qu'il résout, et pourquoi Docker s'est imposé."
 tags:
   - bit
   - docker
@@ -10,13 +10,13 @@ duration: 10
 requires: "0.5.0"
 ---
 
-Un conteneur fait tourner une application à part du reste de la machine, avec ce dont elle a besoin, pour qu'elle se comporte de la même façon partout. Vous saurez quel problème il résout, ce qu'il faut pour en lancer un, et pourquoi on apprend à s'en servir avec Docker.
+Un conteneur fait tourner une application à part du reste de la machine, avec ce dont elle a besoin, pour qu'elle se comporte de la même façon partout. Vous saurez quel problème il résout, ce qu'il faut pour en lancer un, et pourquoi Docker s'est imposé.
 
 **Prérequis** : [Déployer une application : les possibilités](https://byte-layers.com/fr/bits/app-deployment).
 
 # Pourquoi les conteneurs
 
-Parmi les façons de déployer une application, les conteneurs sont celle que ce parcours vous apprend. Leur raison d'être tient en une phrase que tous les développeurs ont entendue : « Ça marche sur ma machine. »
+Parmi les façons de déployer une application, les conteneurs sont celle que ce bit explique. Leur raison d'être tient en une phrase que tous les développeurs ont entendue : « Ça marche sur ma machine. »
 
 ## Une application dépend de sa machine
 
@@ -83,7 +83,7 @@ lesson: assets/containers-why.scene.json
 step: registre-image
 ```
 
-Vous croiserez ces trois mots très vite, et un prochain cours les met en pratique. Ce tableau vous donne simplement une première idée de ce qu'ils désignent.
+Vous croiserez ces trois mots très vite ; [Lancer, configurer et observer un conteneur](https://byte-layers.com/fr/skills/docker-run) les met en pratique. Ce tableau vous donne simplement une première idée de ce qu'ils désignent.
 
 | Mot | Ce qu'il désigne |
 |---|---|
@@ -96,8 +96,8 @@ Vous croiserez ces trois mots très vite, et un prochain cours les met en pratiq
 Un conteneur ne rend pas une application meilleure, et il vaut mieux le savoir dès le départ :
 
 - Il ne corrige pas ses bogues : il les transporte fidèlement d'une machine à l'autre.
-- Il n'isole pas autant qu'une machine virtuelle, parce que tous les conteneurs d'une machine partagent le même noyau. Un prochain cours, « Un conteneur est un processus isolé », explique ce point.
-- Par défaut, il ne garde pas ses données quand on le supprime. Un prochain cours, « Garder ses données », montre comment les conserver.
+- Il n'isole pas autant qu'une machine virtuelle, parce que tous les conteneurs d'une machine partagent le même noyau. Le bit [Un conteneur est un processus isolé](https://byte-layers.com/fr/bits/container-is-a-process) explique ce point.
+- Par défaut, il ne garde pas ses données quand on le supprime. Le cours [Garder ses données : volumes et bind mounts](https://byte-layers.com/fr/skills/docker-volumes) montre comment les conserver.
 
 ## Pourquoi Docker : il a rendu les conteneurs faciles à utiliser
 
@@ -105,7 +105,7 @@ Docker n'est pas le seul outil, mais il est l'un des premiers, sinon le premier,
 
 En partie grâce à lui, un standard a suivi : l'[Open Container Initiative](https://opencontainers.org/), ou OCI, qui fixe le format des images et la façon de lancer un conteneur. Plusieurs outils se sont développés autour de ce standard, chacun avec son rôle. Vous croiserez par exemple Podman, qui s'utilise presque comme Docker, et containerd, qui fait vivre les conteneurs en coulisse, y compris sous Docker.
 
-Ce parcours utilise Docker parce que c'est aujourd'hui l'outil le plus répandu pour conteneuriser des applications, c'est-à-dire pour les emballer dans des images. Pour faire tourner ces images en production, le paysage est plus varié, mais le standard joue en votre faveur : une image construite avec Docker tourne avec les autres outils, et ce que vous apprenez ici vous servira ailleurs.
+Docker est aujourd'hui l'outil le plus répandu pour conteneuriser des applications, c'est-à-dire pour les emballer dans des images. Pour faire tourner ces images en production, le paysage est plus varié, mais le standard joue en votre faveur : une image construite avec Docker tourne avec les autres outils, et ce que vous apprenez ici vous servira ailleurs.
 
 > 📖 [Vue d'ensemble de Docker](https://docs.docker.com/get-started/docker-overview/) · [Qu'est-ce qu'un conteneur ?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/)
 
