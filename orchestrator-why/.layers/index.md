@@ -8,6 +8,15 @@ tags:
 difficulty: beginner
 duration: 15
 requires: "0.4.0"
+contract:
+  goal: "Expliquer à partir de quand Compose ne suffit plus, et ce qu'un orchestrateur prend en charge à sa place."
+  level: beginner
+  profile: [learner, professional]
+  knows: ["image et conteneur", "lancer une application avec Compose"]
+  subject: ["orchestrateur", "cluster", "copie d'un service", "état voulu"]
+  delivery: platform
+  validated_by: boris
+  validated_on: 2026-12-19
 ---
 
 # Pourquoi un orchestrateur
