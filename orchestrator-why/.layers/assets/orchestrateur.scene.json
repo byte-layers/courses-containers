@@ -1,0 +1,1609 @@
+{
+ "format": "bl-scenes/0.3",
+ "id": "orchestrateur",
+ "title": "Des conteneurs à l'orchestrateur",
+ "lang": "fr",
+ "kit": "plan",
+ "legend": [
+  {
+   "tone": "v",
+   "label": "application"
+  },
+  {
+   "tone": "b",
+   "label": "données"
+  },
+  {
+   "tone": "y",
+   "label": "décrit ou pilote"
+  },
+  {
+   "tone": "g",
+   "label": "machine"
+  },
+  {
+   "tone": "r",
+   "label": "en panne"
+  }
+ ],
+ "entities": [
+  {
+   "id": "a-user",
+   "kind": "actor",
+   "at": [
+    0,
+    -7.5
+   ],
+   "tone": "n",
+   "label": "utilisateur"
+  },
+  {
+   "id": "a-s1",
+   "kind": "node",
+   "at": [
+    -9,
+    -2.5
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1",
+   "detail": "**service-1** reçoit les demandes et les dépose dans redis. Le nom est neutre exprès : mettez-y votre propre service."
+  },
+  {
+   "id": "a-s2",
+   "kind": "node",
+   "at": [
+    9,
+    -2.5
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-2",
+   "detail": "**service-2** lit la base et affiche les résultats."
+  },
+  {
+   "id": "a-redis",
+   "kind": "store",
+   "at": [
+    -9,
+    4
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "redis",
+   "detail": "**redis** garde les tâches en attente."
+  },
+  {
+   "id": "a-w",
+   "kind": "node",
+   "at": [
+    0,
+    4
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "worker",
+   "detail": "L'utilisateur ne voit jamais le **worker** : ce programme prend les tâches une par une et enregistre le résultat."
+  },
+  {
+   "id": "a-db",
+   "kind": "store",
+   "at": [
+    9,
+    4
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "db",
+   "detail": "**db**, la base de données, garde les résultats."
+  },
+  {
+   "id": "b-m",
+   "kind": "zone",
+   "at": [
+    3,
+    0.5
+   ],
+   "tone": "g",
+   "size": [
+    27,
+    15
+   ],
+   "label": "une machine"
+  },
+  {
+   "id": "b-user",
+   "kind": "actor",
+   "at": [
+    3,
+    -10
+   ],
+   "tone": "n",
+   "label": "utilisateur"
+  },
+  {
+   "id": "b-file",
+   "kind": "file",
+   "at": [
+    -16,
+    0.5
+   ],
+   "tone": "y",
+   "size": [
+    6.6,
+    3.0,
+    1
+   ],
+   "title": "compose.yaml",
+   "label": "5 services",
+   "detail": "Le fichier **compose.yaml** décrit les cinq services : leur image, leurs ports, leurs volumes."
+  },
+  {
+   "id": "b-s1",
+   "kind": "node",
+   "at": [
+    -5.5,
+    -3
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "b-s2",
+   "kind": "node",
+   "at": [
+    11.5,
+    -3
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-2"
+  },
+  {
+   "id": "b-redis",
+   "kind": "store",
+   "at": [
+    -5.5,
+    4
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "redis"
+  },
+  {
+   "id": "b-w",
+   "kind": "node",
+   "at": [
+    3,
+    4
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "worker"
+  },
+  {
+   "id": "b-db",
+   "kind": "store",
+   "at": [
+    11.5,
+    4
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "db"
+  },
+  {
+   "id": "c-m",
+   "kind": "zone",
+   "at": [
+    2.2,
+    0.2
+   ],
+   "tone": "g",
+   "size": [
+    31,
+    15.6
+   ],
+   "label": "une machine"
+  },
+  {
+   "id": "c-user",
+   "kind": "actor",
+   "at": [
+    -17.5,
+    -5.2
+   ],
+   "tone": "n",
+   "label": "utilisateurs"
+  },
+  {
+   "id": "c-px",
+   "kind": "node",
+   "at": [
+    -1.5,
+    -5.2
+   ],
+   "tone": "n",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "proxy",
+   "detail": "Un port de la machine n'a qu'un seul occupant : les trois copies ne peuvent pas toutes le prendre. Un **proxy** l'occupe et répartit les demandes entre elles."
+  },
+  {
+   "id": "c-s1b",
+   "kind": "node",
+   "at": [
+    -1.5,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1",
+   "detail": "Une **copie** : un conteneur de plus, lancé à partir de la même image."
+  },
+  {
+   "id": "c-s1a",
+   "kind": "node",
+   "at": [
+    -9,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "c-s1c",
+   "kind": "node",
+   "at": [
+    6,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "c-s2",
+   "kind": "node",
+   "at": [
+    13.5,
+    0
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-2"
+  },
+  {
+   "id": "c-redis",
+   "kind": "store",
+   "at": [
+    -1.5,
+    5.3
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "redis"
+  },
+  {
+   "id": "c-w",
+   "kind": "node",
+   "at": [
+    6,
+    5.3
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "worker"
+  },
+  {
+   "id": "c-db",
+   "kind": "store",
+   "at": [
+    13.5,
+    5.3
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "db"
+  },
+  {
+   "id": "d-m1",
+   "kind": "zone",
+   "at": [
+    -9.5,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    17,
+    18
+   ],
+   "label": "machine 1"
+  },
+  {
+   "id": "d-m2",
+   "kind": "zone",
+   "at": [
+    9.5,
+    2
+   ],
+   "tone": "g",
+   "size": [
+    17,
+    18
+   ],
+   "label": "machine 2"
+  },
+  {
+   "id": "d-f1",
+   "kind": "file",
+   "at": [
+    -9.5,
+    -3.6
+   ],
+   "tone": "y",
+   "size": [
+    6.6,
+    2.6,
+    1
+   ],
+   "title": "compose.yaml",
+   "label": "machine 1",
+   "detail": "Le fichier Compose de la machine 1 ne décrit que ses conteneurs. Celui de la machine 2 est un autre fichier."
+  },
+  {
+   "id": "d-f2",
+   "kind": "file",
+   "at": [
+    9.5,
+    -3.6
+   ],
+   "tone": "y",
+   "size": [
+    6.6,
+    2.6,
+    1
+   ],
+   "title": "compose.yaml",
+   "label": "machine 2"
+  },
+  {
+   "id": "d-s1a",
+   "kind": "node",
+   "at": [
+    -13.5,
+    1.8
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "d-s1b",
+   "kind": "node",
+   "at": [
+    -5.5,
+    1.8
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "d-redis",
+   "kind": "store",
+   "at": [
+    -5.5,
+    8
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "redis"
+  },
+  {
+   "id": "d-w",
+   "kind": "node",
+   "at": [
+    5.5,
+    8
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "worker"
+  },
+  {
+   "id": "d-db",
+   "kind": "store",
+   "at": [
+    13.5,
+    8
+   ],
+   "tone": "b",
+   "size": [
+    6.4,
+    2.8,
+    1
+   ],
+   "title": "db"
+  },
+  {
+   "id": "d-s2",
+   "kind": "node",
+   "at": [
+    13.5,
+    1.8
+   ],
+   "tone": "v",
+   "size": [
+    6.4,
+    2.4,
+    1
+   ],
+   "title": "service-2"
+  },
+  {
+   "id": "e-cl",
+   "kind": "zone",
+   "at": [
+    0,
+    1.3
+   ],
+   "tone": "y",
+   "size": [
+    48.5,
+    20.4
+   ],
+   "label": "cluster"
+  },
+  {
+   "id": "e-m1",
+   "kind": "zone",
+   "at": [
+    -15.6,
+    4.7
+   ],
+   "tone": "g",
+   "size": [
+    14.2,
+    11.6
+   ],
+   "label": "machine 1"
+  },
+  {
+   "id": "e-m2",
+   "kind": "zone",
+   "at": [
+    0,
+    4.7
+   ],
+   "tone": "g",
+   "size": [
+    14.2,
+    11.6
+   ],
+   "label": "machine 2"
+  },
+  {
+   "id": "e-m3",
+   "kind": "zone",
+   "at": [
+    15.6,
+    4.7
+   ],
+   "tone": "g",
+   "size": [
+    14.2,
+    11.6
+   ],
+   "label": "machine 3"
+  },
+  {
+   "id": "e-file",
+   "kind": "file",
+   "at": [
+    -15.6,
+    -5.4
+   ],
+   "tone": "y",
+   "size": [
+    7.4,
+    2.8,
+    1
+   ],
+   "title": "description",
+   "label": "service-1 : 3 copies",
+   "detail": "L'**état voulu** : quels services, quelles images, combien de copies. Aucune machine n'y est nommée."
+  },
+  {
+   "id": "e-orch",
+   "kind": "node",
+   "at": [
+    0,
+    -5.4
+   ],
+   "tone": "y",
+   "size": [
+    7.4,
+    2.8,
+    1
+   ],
+   "title": "orchestrateur",
+   "detail": "L'**orchestrateur** compare sans arrêt ce qui est voulu et ce qui tourne, et corrige l'écart. Il tourne lui-même sur une ou plusieurs machines du cluster."
+  },
+  {
+   "id": "e-a1",
+   "kind": "program",
+   "at": [
+    -15.6,
+    1.2
+   ],
+   "tone": "y",
+   "size": [
+    5.6,
+    1.9,
+    1
+   ],
+   "title": "agent"
+  },
+  {
+   "id": "e-a2",
+   "kind": "program",
+   "at": [
+    0,
+    1.2
+   ],
+   "tone": "y",
+   "size": [
+    5.6,
+    1.9,
+    1
+   ],
+   "title": "agent",
+   "detail": "Un **agent** par machine : il lance les conteneurs que l'orchestrateur lui confie, et lui dit ce qui tourne."
+  },
+  {
+   "id": "e-a3",
+   "kind": "program",
+   "at": [
+    15.6,
+    1.2
+   ],
+   "tone": "y",
+   "size": [
+    5.6,
+    1.9,
+    1
+   ],
+   "title": "agent"
+  },
+  {
+   "id": "e-s1a",
+   "kind": "node",
+   "at": [
+    -18.9,
+    4.6
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "e-s2",
+   "kind": "node",
+   "at": [
+    -12.3,
+    4.6
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "service-2"
+  },
+  {
+   "id": "e-redis",
+   "kind": "store",
+   "at": [
+    -18.9,
+    8.0
+   ],
+   "tone": "b",
+   "size": [
+    5.8,
+    2.8,
+    1
+   ],
+   "title": "redis"
+  },
+  {
+   "id": "e-s1b",
+   "kind": "node",
+   "at": [
+    -3.3,
+    4.6
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "e-w",
+   "kind": "node",
+   "at": [
+    3.3,
+    4.6
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "worker"
+  },
+  {
+   "id": "e-s1c",
+   "kind": "node",
+   "at": [
+    12.3,
+    4.6
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "service-1"
+  },
+  {
+   "id": "e-db",
+   "kind": "store",
+   "at": [
+    18.9,
+    4.6
+   ],
+   "tone": "b",
+   "size": [
+    5.8,
+    2.8,
+    1
+   ],
+   "title": "db"
+  },
+  {
+   "id": "e-s1d",
+   "kind": "node",
+   "at": [
+    12.3,
+    8.0
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "service-1",
+   "label": "relancé"
+  },
+  {
+   "id": "e-w2",
+   "kind": "node",
+   "at": [
+    -12.3,
+    8.0
+   ],
+   "tone": "v",
+   "size": [
+    5.8,
+    2.4,
+    1
+   ],
+   "title": "worker",
+   "label": "relancé"
+  }
+ ],
+ "steps": [
+  {
+   "id": "application",
+   "label": "L'application",
+   "title": "Cinq pièces, cinq conteneurs",
+   "body": [
+    "Deux services, un worker, un Redis et une base : une application classique."
+   ],
+   "show": [
+    "a-user",
+    "a-s1",
+    "a-s2",
+    "a-redis",
+    "a-w",
+    "a-db"
+   ],
+   "links": [
+    {
+     "from": "a-user",
+     "to": "a-s1"
+    },
+    {
+     "from": "a-user",
+     "to": "a-s2"
+    },
+    {
+     "from": "a-s1",
+     "to": "a-redis"
+    },
+    {
+     "from": "a-redis",
+     "to": "a-w"
+    },
+    {
+     "from": "a-w",
+     "to": "a-db"
+    },
+    {
+     "from": "a-db",
+     "to": "a-s2"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "send",
+     "path": [
+      "a-user",
+      "a-s1",
+      "a-redis"
+     ],
+     "label": "demande",
+     "explain": [
+      "Une demande arrive sur **service-1**…",
+      "…qui la dépose dans **redis**, sans attendre."
+     ]
+    },
+    {
+     "do": "send",
+     "path": [
+      "a-redis",
+      "a-w",
+      "a-db"
+     ],
+     "label": "tâche",
+     "explain": [
+      "Le **worker** prend la tâche…",
+      "…et enregistre le résultat dans **db**."
+     ]
+    },
+    {
+     "do": "send",
+     "path": [
+      "a-db",
+      "a-s2",
+      "a-user"
+     ],
+     "label": "résultat",
+     "explain": [
+      "**service-2** lit le résultat dans la base…",
+      "…et l'affiche."
+     ]
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "a-s1",
+       "label": "conteneur"
+      },
+      {
+       "id": "a-s2",
+       "label": "conteneur"
+      },
+      {
+       "id": "a-w",
+       "label": "conteneur"
+      },
+      {
+       "id": "a-redis",
+       "sub": "conteneur"
+      },
+      {
+       "id": "a-db",
+       "sub": "conteneur"
+      }
+     ],
+     "hud": [
+      {
+       "label": "conteneurs",
+       "value": 5
+      }
+     ],
+     "say": "Chaque pièce tourne dans **son conteneur** : il y en a cinq à lancer et à relier."
+    },
+    {
+     "do": "wait",
+     "ms": 2800
+    }
+   ]
+  },
+  {
+   "id": "compose",
+   "label": "Compose",
+   "title": "Un fichier, une commande, une machine",
+   "body": [
+    "Sur une machine, Compose lance toute l'application à partir d'un fichier."
+   ],
+   "show": [
+    "b-m",
+    "b-user",
+    "b-file"
+   ],
+   "hud": [
+    {
+     "label": "machines",
+     "value": 1
+    },
+    {
+     "label": "conteneurs",
+     "value": 0
+    }
+   ],
+   "widgets": [
+    {
+     "kind": "terminal",
+     "title": "terminal",
+     "prompt": "vous@machine",
+     "cwd": "~/app"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "type",
+     "text": "docker compose up -d"
+    },
+    {
+     "do": "scene",
+     "show": [
+      "b-s1",
+      "b-s2",
+      "b-redis",
+      "b-w",
+      "b-db"
+     ],
+     "hud": [
+      {
+       "label": "conteneurs",
+       "value": 5
+      }
+     ],
+     "say": "Compose lit le fichier et lance les **cinq conteneurs**.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 1000
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "b-s1",
+       "to": "b-redis"
+      },
+      {
+       "from": "b-redis",
+       "to": "b-w"
+      },
+      {
+       "from": "b-w",
+       "to": "b-db"
+      },
+      {
+       "from": "b-db",
+       "to": "b-s2"
+      }
+     ],
+     "say": "Il les met sur un même **réseau** : chacun appelle les autres par leur nom."
+    },
+    {
+     "do": "wait",
+     "ms": 1000
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "b-user",
+       "to": "b-s1"
+      },
+      {
+       "from": "b-user",
+       "to": "b-s2"
+      }
+     ],
+     "say": "L'application répond. Tout est sur **une seule machine**."
+    },
+    {
+     "do": "send",
+     "path": [
+      "b-user",
+      "b-s1",
+      "b-redis"
+     ],
+     "label": "demande"
+    },
+    {
+     "do": "wait",
+     "ms": 2400
+    }
+   ]
+  },
+  {
+   "id": "copies",
+   "label": "Des copies",
+   "title": "Trois copies, une seule machine",
+   "body": [
+    "Compose sait lancer plusieurs copies d'un service, sur la même machine."
+   ],
+   "show": [
+    "c-m",
+    "c-user",
+    "c-px",
+    "c-s1b",
+    "c-s2",
+    "c-redis",
+    "c-w",
+    "c-db"
+   ],
+   "links": [
+    {
+     "from": "c-user",
+     "to": "c-px"
+    },
+    {
+     "from": "c-px",
+     "to": "c-s1b"
+    },
+    {
+     "from": "c-px",
+     "to": "c-s2"
+    },
+    {
+     "from": "c-s1b",
+     "to": "c-redis"
+    },
+    {
+     "from": "c-redis",
+     "to": "c-w"
+    },
+    {
+     "from": "c-w",
+     "to": "c-db"
+    },
+    {
+     "from": "c-db",
+     "to": "c-s2"
+    }
+   ],
+   "flows": [
+    {
+     "path": [
+      "c-user",
+      "c-px"
+     ],
+     "spread": true,
+     "gap": 420,
+     "fallback": "erreur"
+    }
+   ],
+   "hud": [
+    {
+     "label": "service-1",
+     "value": "1 copie"
+    },
+    {
+     "label": "application",
+     "value": "en service",
+     "tone": "g"
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "scene",
+     "show": [
+      "c-s1a",
+      "c-s1c"
+     ],
+     "link": [
+      {
+       "from": "c-px",
+       "to": "c-s1a"
+      },
+      {
+       "from": "c-px",
+       "to": "c-s1c"
+      },
+      {
+       "from": "c-s1a",
+       "to": "c-redis"
+      },
+      {
+       "from": "c-s1c",
+       "to": "c-redis"
+      }
+     ],
+     "hud": [
+      {
+       "label": "service-1",
+       "value": "3 copies"
+      }
+     ],
+     "say": "Compose lance **deux copies** de plus de service-1. Un proxy répartit les demandes.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 2400
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-s1a",
+       "dim": true,
+       "label": "arrêtée"
+      }
+     ],
+     "hud": [
+      {
+       "label": "service-1",
+       "value": "2 copies"
+      }
+     ],
+     "say": "Une copie s'arrête ? Les deux autres continuent de répondre."
+    },
+    {
+     "do": "wait",
+     "ms": 2200
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-s1a",
+       "dim": null,
+       "label": null
+      }
+     ],
+     "hud": [
+      {
+       "label": "service-1",
+       "value": "3 copies"
+      }
+     ],
+     "say": "Docker peut la relancer sur place, avec l'option **restart**."
+    },
+    {
+     "do": "wait",
+     "ms": 1800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "c-m",
+       "tone": "r",
+       "label": "machine en panne"
+      },
+      {
+       "id": "c-px",
+       "dim": true
+      },
+      {
+       "id": "c-s1a",
+       "dim": true
+      },
+      {
+       "id": "c-s1b",
+       "dim": true
+      },
+      {
+       "id": "c-s1c",
+       "dim": true
+      },
+      {
+       "id": "c-s2",
+       "dim": true
+      },
+      {
+       "id": "c-redis",
+       "dim": true
+      },
+      {
+       "id": "c-w",
+       "dim": true
+      },
+      {
+       "id": "c-db",
+       "dim": true
+      }
+     ],
+     "hud": [
+      {
+       "label": "service-1",
+       "value": "0 copie",
+       "tone": "r"
+      },
+      {
+       "label": "application",
+       "value": "hors service",
+       "tone": "r"
+      }
+     ],
+     "say": "Mais si la **machine** tombe, les trois copies tombent avec elle, et toute l'application aussi.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 3200
+    }
+   ]
+  },
+  {
+   "id": "deux-machines",
+   "label": "Deux machines",
+   "title": "Deux machines, deux fichiers Compose",
+   "body": [
+    "Compose ne s'occupe que d'une machine : avec deux, le reste se fait à la main."
+   ],
+   "show": [
+    "d-m1",
+    "d-m2"
+   ],
+   "hud": [
+    {
+     "label": "machines",
+     "value": 2
+    },
+    {
+     "label": "fichiers Compose",
+     "value": 0
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "d-f1",
+      "d-s1a",
+      "d-s1b",
+      "d-redis"
+     ],
+     "link": [
+      {
+       "from": "d-s1a",
+       "to": "d-redis"
+      },
+      {
+       "from": "d-s1b",
+       "to": "d-redis"
+      }
+     ],
+     "hud": [
+      {
+       "label": "fichiers Compose",
+       "value": 1
+      }
+     ],
+     "say": "On décide soi-même ce qui tourne sur la machine 1, et on l'écrit dans **son** fichier.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "scene",
+     "show": [
+      "d-f2",
+      "d-w",
+      "d-db",
+      "d-s2"
+     ],
+     "link": [
+      {
+       "from": "d-w",
+       "to": "d-db"
+      },
+      {
+       "from": "d-db",
+       "to": "d-s2"
+      }
+     ],
+     "hud": [
+      {
+       "label": "fichiers Compose",
+       "value": 2
+      }
+     ],
+     "say": "Le reste va sur la machine 2, dans un **deuxième fichier**.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "d-redis",
+       "to": "d-w",
+       "dashed": true
+      }
+     ],
+     "set": [
+      {
+       "id": "d-w",
+       "tone": "r",
+       "label": "redis introuvable"
+      }
+     ],
+     "say": "Le réseau de Compose s'arrête à la machine : le worker **ne trouve plus redis**."
+    },
+    {
+     "do": "wait",
+     "ms": 1600
+    },
+    {
+     "do": "scene",
+     "unlink": [
+      {
+       "from": "d-redis",
+       "to": "d-w"
+      }
+     ],
+     "ms": 300
+    },
+    {
+     "do": "scene",
+     "link": [
+      {
+       "from": "d-redis",
+       "to": "d-w"
+      }
+     ],
+     "set": [
+      {
+       "id": "d-w",
+       "tone": "v",
+       "label": null
+      }
+     ],
+     "say": "Il faut **relier les machines** à la main : ouvrir un port vers redis, donner son adresse au worker, protéger cet accès."
+    },
+    {
+     "do": "send",
+     "path": [
+      "d-redis",
+      "d-w",
+      "d-db"
+     ],
+     "label": "tâche"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "d-m2",
+       "tone": "r",
+       "label": "machine 2 en panne"
+      },
+      {
+       "id": "d-f2",
+       "dim": true
+      },
+      {
+       "id": "d-w",
+       "dim": true
+      },
+      {
+       "id": "d-db",
+       "dim": true
+      },
+      {
+       "id": "d-s2",
+       "dim": true
+      }
+     ],
+     "hud": [
+      {
+       "label": "machines",
+       "value": "1 sur 2",
+       "tone": "r"
+      }
+     ],
+     "say": "Et si la machine 2 tombe, **personne** ne relance ses conteneurs sur la machine 1.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 3200
+    }
+   ]
+  },
+  {
+   "id": "orchestrateur",
+   "label": "L'orchestrateur",
+   "title": "Décrire ce qu'on veut, pas où le lancer",
+   "body": [
+    "On décrit l'état voulu une fois ; l'orchestrateur le maintient sur plusieurs machines."
+   ],
+   "show": [
+    "e-cl",
+    "e-m1",
+    "e-m2",
+    "e-m3",
+    "e-orch",
+    "e-a1",
+    "e-a2",
+    "e-a3"
+   ],
+   "links": [
+    {
+     "from": "e-orch",
+     "to": "e-a1"
+    },
+    {
+     "from": "e-orch",
+     "to": "e-a2"
+    },
+    {
+     "from": "e-orch",
+     "to": "e-a3"
+    }
+   ],
+   "hud": [
+    {
+     "label": "copies voulues",
+     "value": "—"
+    },
+    {
+     "label": "copies en marche",
+     "value": 0
+    }
+   ],
+   "script": [
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "scene",
+     "show": [
+      "e-file"
+     ],
+     "link": [
+      {
+       "from": "e-file",
+       "to": "e-orch"
+      }
+     ],
+     "hud": [
+      {
+       "label": "copies voulues",
+       "value": 3
+      }
+     ],
+     "say": "On décrit toute l'application **une seule fois**, sans dire sur quelle machine."
+    },
+    {
+     "do": "wait",
+     "ms": 1400
+    },
+    {
+     "do": "scene",
+     "show": [
+      "e-s1a",
+      "e-s1b",
+      "e-s1c",
+      "e-s2",
+      "e-redis",
+      "e-w",
+      "e-db"
+     ],
+     "hud": [
+      {
+       "label": "copies en marche",
+       "value": 3
+      }
+     ],
+     "say": "L'orchestrateur **choisit les machines** et y fait lancer les conteneurs.",
+     "ms": 1000
+    },
+    {
+     "do": "wait",
+     "ms": 1800
+    },
+    {
+     "do": "scene",
+     "set": [
+      {
+       "id": "e-m2",
+       "tone": "r",
+       "label": "machine 2 en panne"
+      },
+      {
+       "id": "e-a2",
+       "dim": true
+      },
+      {
+       "id": "e-s1b",
+       "dim": true
+      },
+      {
+       "id": "e-w",
+       "dim": true
+      }
+     ],
+     "unlink": [
+      {
+       "from": "e-orch",
+       "to": "e-a2"
+      }
+     ],
+     "hud": [
+      {
+       "label": "copies en marche",
+       "value": 2,
+       "tone": "r"
+      }
+     ],
+     "say": "La machine 2 tombe. L'orchestrateur voit l'écart : **3 copies voulues, 2 en marche**.",
+     "ms": 900
+    },
+    {
+     "do": "wait",
+     "ms": 2000
+    },
+    {
+     "do": "scene",
+     "show": [
+      "e-s1d",
+      "e-w2"
+     ],
+     "hud": [
+      {
+       "label": "copies en marche",
+       "value": 3,
+       "tone": null
+      }
+     ],
+     "say": "Il relance **sur les autres machines** ce qui tournait sur la machine 2.",
+     "ms": 1000
+    },
+    {
+     "do": "wait",
+     "ms": 3200
+    }
+   ]
+  }
+ ]
+}
