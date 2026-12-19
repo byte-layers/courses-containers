@@ -20,7 +20,7 @@ options:
 
 **Débutant sur les orchestrateurs.** Vous savez construire une image et décrire une application avec Compose : c'est ce qu'enseignent les cours « Écrire le Dockerfile d'une application » et « Décrire une application avec Compose ». Vous n'avez jamais utilisé Swarm, et ce cours ne suppose rien à son sujet.
 
-Lisez d'abord « Pourquoi un orchestrateur », qui explique ce qu'est un état voulu. Ce cours se suit aussi sans lui.
+Lisez d'abord « Des conteneurs à l'orchestrateur », qui explique ce qu'est un état voulu. Ce cours se suit aussi sans lui.
 
 Il vous faut Docker qui répond à `docker ps`, `curl`, et les ports **28391** à **28393** libres. La plupart des images sont déjà sur votre machine si vous avez suivi le parcours : `nginx:1.30-alpine`, `busybox:1.37` et `redis:8-alpine`.
 

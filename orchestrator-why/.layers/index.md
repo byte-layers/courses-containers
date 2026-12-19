@@ -1,113 +1,166 @@
 ---
-title: "Pourquoi un orchestrateur"
-description: "Compose fait tourner une application sur une machine. Un orchestrateur garde un état voulu sur plusieurs, et il le rétablit quand quelque chose tombe."
+title: "Des conteneurs à l'orchestrateur"
+description: "Compose fait tourner une application sur une machine. Que se passe-t-il avec plusieurs copies, puis plusieurs machines ? À partir de quand Compose ne suffit plus, et ce qu'un orchestrateur comme Docker Swarm ou Kubernetes prend en charge."
 tags:
   - bit
   - docker
   - containers
 difficulty: beginner
-duration: 15
-requires: "0.4.0"
+duration: 10
+requires: "0.8.0"
+contract:
+  goal: "Expliquer à partir de quand Compose ne suffit plus, et ce qu'un orchestrateur prend en charge à sa place."
+  level: beginner
+  profile: [learner, professional]
+  knows: ["image et conteneur", "lancer une application avec Compose"]
+  subject: ["orchestrateur", "cluster", "copie d'un service", "état voulu"]
+  delivery: platform
+  validated_by: boris
+  validated_on: 2026-12-19
 ---
 
-# Pourquoi un orchestrateur
+Compose lance une application en conteneurs sur **une machine**. Pour beaucoup de projets, cela suffit. Vous verrez à partir de quand cela ne suffit plus, et ce que fait alors un **orchestrateur de conteneurs** : un logiciel qui fait tourner des conteneurs sur plusieurs machines. Il n'y a rien à installer ni à lancer.
 
-**Pour qui ?** Pour vous, si vous savez lancer une application avec Compose et que vous vous demandez ce qui vient après. Il vous faut Docker qui répond à `docker ps`, et le port **28390** libre.
+**Prérequis** : savoir ce que sont une image et un conteneur, et avoir déjà lancé une application avec Compose ([Décrire une application avec Compose](https://byte-layers.com/fr/skills/docker-compose)).
 
-Avec Compose, vous décrivez une application et elle tourne, sur **une** machine. Pour beaucoup de projets, cela suffit. Cette page montre où cela s'arrête, et ce qu'un **orchestrateur**, l'outil qui pilote des conteneurs sur plusieurs machines, apporte de plus.
+# Des conteneurs à l'orchestrateur
 
-## Les limites d'une seule machine
+## Une application en plusieurs conteneurs
 
-Quatre situations posent problème dès que l'application devient importante. Le tableau dit ce qui se passe avec une seule machine, et ce qu'on attend à la place.
+Voici une application classique : **deux services**, un **worker**, un **Redis** et une **base de données**. Chacun tourne dans son conteneur.
 
-| La situation | Sur une seule machine | Ce qu'on voudrait |
-|---|---|---|
-| La machine tombe en panne | tout s'arrête, jusqu'à ce qu'un humain intervienne | l'application repart ailleurs, sans intervention |
-| Il faut plus de capacité | une machine plus grosse, avec une limite | plusieurs copies, sur plusieurs machines |
-| Une nouvelle version arrive | une coupure, le temps de recréer les conteneurs | un remplacement progressif, sans coupure |
-| La nouvelle version est mauvaise | on recommence à la main, dans l'urgence | un retour automatique à la version d'avant |
-
-La politique `restart` n'aide que pour une partie de la première ligne : elle relance un conteneur qui s'arrête, mais sur la même machine. Si la machine tombe, elle tombe avec.
-
-## Deux serveurs sur un même port
-
-La deuxième ligne se voit tout de suite. Lancez un serveur web sur le port 28390 :
-
-```exec
-docker run -d --name web-copie1 -p 28390:80 nginx:1.30-alpine
+```scene
+lesson: assets/orchestrateur.scene.json
+step: application
 ```
 
-Essayez maintenant d'en lancer une seconde copie sur le même port, pour répartir la charge. Docker va-t-il accepter ? Faites votre prévision avant de valider :
+`service-1` reçoit les demandes et les dépose dans `redis`. Le `worker`, un programme qui travaille en arrière-plan, les traite une par une et enregistre le résultat dans `db`. `service-2` affiche les résultats. `service-1` et `service-2` sont des noms neutres exprès : mettez à la place les services de votre application. La question est toujours la même : **où et comment faire tourner ces cinq conteneurs ?**
 
-```exec
-docker run -d --name web-copie2 -p 28390:80 nginx:1.30-alpine
+## Compose : tout sur une machine
+
+Sur une machine, un fichier Compose décrit toute l'application, et une commande la lance.
+
+```scene
+lesson: assets/orchestrateur.scene.json
+step: compose
 ```
 
-Docker refuse, avec un message qui contient `port is already allocated`. Sur une machine, un port n'a qu'un seul propriétaire : pour avoir deux copies, il faudrait un second port et quelque chose devant pour répartir les requêtes. C'est précisément ce qu'un orchestrateur prend en charge. Rangez ces deux conteneurs ; le second existe, même s'il n'a pas pu démarrer :
+`compose.yaml` décrit les cinq conteneurs, et `docker compose up -d` les lance. Compose les met aussi sur un **réseau commun**, où chacun appelle les autres par leur nom : pour appeler Redis, `service-1` utilise simplement le nom `redis`. Pour développer, ou pour une application qui tient sur un serveur, Compose est simple et efficace.
 
-```exec
-docker rm -f web-copie1 web-copie2
+## Plusieurs copies, toujours une machine
+
+Quand les demandes augmentent, on peut lancer **plusieurs copies** d'un service. Compose sait le faire, mais toutes les copies restent sur la même machine.
+
+```scene
+lesson: assets/orchestrateur.scene.json
+step: copies
 ```
 
-## L'idée : un état voulu
+Une **copie** est un conteneur de plus, lancé à partir de la même image. Les copies ne peuvent pas toutes utiliser le même port de la machine : un **proxy**, un programme placé devant elles, reçoit les demandes et les répartit. Si une copie s'arrête, les autres répondent, et Docker peut la relancer grâce à l'option `restart`. Mais si la **machine** tombe, toutes les copies tombent avec elle.
 
-Avec `docker run`, vous donnez des **ordres** : « lance ce conteneur ». Une fois l'ordre exécuté, personne ne s'occupe plus de savoir si le conteneur est toujours là.
+## Deux machines, deux fichiers Compose
 
-Avec un orchestrateur, vous décrivez un **état voulu** : « je veux 3 copies de cette image, sur ce port ». L'orchestrateur compare sans arrêt cet état avec ce qu'il observe, et il corrige l'écart, comme le montre ce schéma.
+Pour ne plus dépendre d'une seule machine, on en ajoute une deuxième. Compose, lui, ne s'occupe que d'**une machine** : il faut donc deux fichiers Compose, relier les réseaux des deux machines, et choisir soi-même ce qui tourne où.
 
-```
-   vous : « je veux 3 copies »
-              │
-              ▼
-      ┌───────────────┐   3 voulues, 2 observées :
-      │ orchestrateur │   il en démarre une de plus
-      └───┬───────▲───┘
-    agit  │       │  observe
-          ▼       │
-   ┌──────────────┴───┐
-   │  les machines et │
-   │  leurs conteneurs│
-   └──────────────────┘
+```scene
+lesson: assets/orchestrateur.scene.json
+step: deux-machines
 ```
 
-Ce changement explique tout le reste. Si un conteneur meurt, l'écart apparaît, et un autre démarre. Si une machine tombe, ses conteneurs manquent, et ils repartent sur les machines restantes. Pour changer de version, vous changez l'état voulu, et l'orchestrateur fait le chemin par étapes.
+Une application répartie ainsi peut marcher, mais **c'est vous qui tenez tout à jour** : les deux fichiers, les adresses, les ports ouverts entre les machines. Et quand une machine tombe, rien ne repart sur l'autre sans votre intervention. À deux machines, c'est pénible. À dix, ce n'est plus tenable à la main.
 
-## Lequel choisir ?
+## L'orchestrateur : un état voulu
 
-Deux outils dominent, et ils partagent cette idée. Il vaut mieux commencer par le plus simple, et comprendre les notions avant d'affronter l'outil le plus riche.
+Avec un **orchestrateur**, on dit ce qu'on veut, par exemple trois copies de `service-1`. Il choisit sur quelles machines les lancer, et il relance ailleurs ce qui tombe.
 
-| | Docker Swarm | Kubernetes |
-|---|---|---|
-| Installation | déjà dans Docker | un outil à part, à installer ou à louer |
-| Fichier de description | le format de Compose, avec une section en plus | son propre format, plus long |
-| Prise en main | quelques heures | plusieurs semaines |
-| Écosystème | modeste | immense : c'est le standard de l'industrie |
-| Convient à | une petite équipe, un petit cluster | une grande plateforme, beaucoup d'équipes |
+```scene
+lesson: assets/orchestrateur.scene.json
+step: orchestrateur
+```
 
-Swarm est intégré à Docker et reprend la syntaxe de Compose. Les notions d'état voulu, de réplique et de mise à jour progressive se retrouvent telles quelles dans Kubernetes, qui n'est pas traité ici.
+Les machines qu'il pilote forment un **cluster**. La description qu'on lui donne est l'**état voulu**. Il le compare sans arrêt à ce qui tourne : s'il manque une copie, il en lance une. Il met aussi les conteneurs de toutes les machines sur un réseau commun. Et pour installer une nouvelle version, il peut remplacer les copies **une par une**, sans tout arrêter.
 
-## Il n'en faut pas toujours
+> ⚠️ **Par défaut, les données ne changent pas de machine avec le conteneur.** Si la machine de `db` tombe, l'orchestrateur peut relancer le conteneur ailleurs, mais les données restent sur le disque de la machine en panne. Il faut donc les protéger à part, par exemple avec un stockage réseau, une base copiée en continu sur une autre machine, ou une base hébergée hors du cluster.
 
-Un orchestrateur a un coût : plusieurs machines à maintenir, un réseau de plus à comprendre, et davantage de façons de tomber en panne. Pour une application sur un seul serveur, avec une coupure de quelques secondes tolérable, Compose reste le bon choix.
+## Swarm, Kubernetes, ou rester sur Compose
 
-> 📖 [Docker Swarm](https://docs.docker.com/engine/swarm/) · [Les notions de Swarm](https://docs.docker.com/engine/swarm/key-concepts/)
+Deux orchestrateurs reviennent souvent : **Docker Swarm**, déjà dans Docker, et **Kubernetes**, le plus répandu. Et pour un seul serveur, Compose suffit souvent.
 
-## Ce qu'il faut retenir
+| | Compose | Docker Swarm | Kubernetes |
+|---|---|---|---|
+| **Machines** | une | une ou plusieurs | une ou plusieurs |
+| **Installation** | avec Docker | déjà dans Docker, à activer | à installer, ou à louer chez un cloud |
+| **Description** | le fichier Compose | un fichier au format Compose, à adapter | ses propres fichiers, plus nombreux |
+| **Convient à** | un serveur, une courte coupure acceptable | une petite équipe, quelques machines | une plateforme, plusieurs équipes |
 
-- Sur une seule machine, on ne peut ni survivre à sa panne ni multiplier les copies sur un même port.
-- Un orchestrateur reçoit un état voulu, et il corrige sans cesse l'écart avec ce qu'il observe.
-- Swarm est le plus simple à prendre en main, Kubernetes le plus répandu, et Compose suffit souvent.
+Un orchestrateur a un **coût** : plusieurs machines à entretenir, et de nouvelles notions à apprendre. On le choisit quand une panne de machine ou la charge le justifie.
 
 ```quiz
-prompt: "Un service doit avoir 3 copies, et l'une d'elles s'arrête. Que fait un orchestrateur ?"
-answers:
-  - "Il prévient l'administrateur et attend sa décision"
-  - "Il constate l'écart avec l'état voulu et démarre une nouvelle copie"
-  - "Il arrête les deux autres copies, pour rester cohérent"
-correct: 2
-explanation: |
-  Il compare en permanence l'état voulu avec ce qu'il observe, et il corrige l'écart sans qu'on le lui demande.
+title: "Compose ou orchestrateur ?"
+tracksProgress: false
+showNotice: false
+place: stage
+questions:
+  - prompt: "Un outil interne tourne sur un serveur. S'il s'arrête dix minutes, personne n'est bloqué."
+    answers:
+      - "Docker Swarm, sur trois machines"
+      - "Compose, sur ce serveur"
+      - "Kubernetes, loué chez un cloud"
+    correct: 2
+    explanation: "Une seule machine et une coupure acceptable : un orchestrateur ajouterait du travail sans répondre à un besoin."
+  - prompt: "Une petite équipe connaît bien Compose. Sa boutique en ligne doit continuer de répondre quand un de ses trois serveurs tombe."
+    answers:
+      - "Docker Swarm, avec un fichier au format Compose"
+      - "Compose, avec l'option restart"
+      - "Compose, avec trois copies sur un serveur"
+    correct: 1
+    explanation: "Il faut relancer les conteneurs sur une autre machine, ce que Compose ne fait pas. Swarm le fait, et l'équipe garde un format qu'elle connaît."
 ```
+
+> 📖 [Docker Compose](https://docs.docker.com/compose/) · [Les notions de Swarm](https://docs.docker.com/engine/swarm/key-concepts/) · [Kubernetes : vue d'ensemble](https://kubernetes.io/fr/docs/concepts/overview/)
+
+## Qui relance quoi, et où ?
+
+Trois questions pour vérifier ce que vous avez retenu.
+
+```quiz
+title: "Des conteneurs à l'orchestrateur"
+tracksProgress: false
+showNotice: false
+place: stage
+questions:
+  - prompt: "Avec Compose, un service a trois copies sur un serveur. Le serveur tombe. Que reste-t-il ?"
+    answers:
+      - "Deux copies sur trois"
+      - "Rien : les trois copies étaient sur la même machine"
+      - "Les trois copies, relancées par l'option restart"
+    correct: 2
+    explanation: "Plusieurs copies protègent de l'arrêt d'une copie, pas de la panne de la machine qui les porte toutes."
+  - prompt: "Un cluster doit garder trois copies d'un service. La machine qui en porte une tombe. Que se passe-t-il ?"
+    answers:
+      - "L'orchestrateur en relance une sur une autre machine"
+      - "L'orchestrateur attend que la machine redémarre"
+      - "Il faut modifier la description pour indiquer une autre machine"
+    correct: 1
+    explanation: "Trois copies voulues, deux en marche : il corrige l'écart, s'il reste une machine avec assez de place."
+  - prompt: "Que contient l'état voulu ?"
+    answers:
+      - "La liste des commandes à lancer sur chaque machine"
+      - "Les journaux des conteneurs arrêtés"
+      - "Les services, leurs images et le nombre de copies"
+    correct: 3
+    explanation: "On décrit le résultat. Le choix des machines et les commandes sont le travail de l'orchestrateur."
+```
+
+## Récap
+
+- **Compose** lance toute une application sur **une machine**. Plusieurs copies y sont possibles, mais elles tombent ensemble si la machine tombe.
+- Avec **deux machines**, les fichiers, le réseau et la répartition des conteneurs se gèrent à la main.
+- Un **orchestrateur** reçoit un **état voulu**. Il place les conteneurs sur les machines du **cluster**, et il corrige l'écart quand l'un d'eux manque.
+- Les **données** demandent leur propre solution : par défaut, elles ne suivent pas un conteneur relancé ailleurs.
+- Pour un seul serveur, **Compose suffit souvent**.
+
+Pour pratiquer : [Déployer sur un cluster Swarm](https://byte-layers.com/fr/skills/docker-swarm). Pour comparer les orchestrateurs : [Pourquoi Kubernetes : face à Swarm, Mesos et Nomad](https://byte-layers.com/fr/bits/why-kubernetes).
 
 ```ack
 J'ai compris
