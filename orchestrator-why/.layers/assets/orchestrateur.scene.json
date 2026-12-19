@@ -99,7 +99,7 @@
     1
    ],
    "title": "worker",
-   "detail": "L'utilisateur ne voit jamais le **worker** : ce programme prend les tâches une par une et enregistre le résultat."
+   "detail": "Le **worker** travaille en arrière-plan : il prend les tâches une par une et enregistre le résultat."
   },
   {
    "id": "a-db",
@@ -155,8 +155,8 @@
     1
    ],
    "title": "compose.yaml",
-   "label": "5 services",
-   "detail": "Le fichier **compose.yaml** décrit les cinq services : leur image, leurs ports, leurs volumes."
+   "label": "5 conteneurs",
+   "detail": "Le fichier **compose.yaml** décrit les cinq conteneurs : leur image, leurs ports, leurs volumes."
   },
   {
    "id": "b-s1",
@@ -1520,6 +1520,12 @@
     },
     {
      "do": "scene",
+     "link": [
+      {
+       "from": "e-s1b",
+       "to": "e-redis"
+      }
+     ],
      "show": [
       "e-s1a",
       "e-s1b",
@@ -1535,7 +1541,7 @@
        "value": 3
       }
      ],
-     "say": "L'orchestrateur **choisit les machines** et y fait lancer les conteneurs.",
+     "say": "L'orchestrateur **choisit les machines**, y fait lancer les conteneurs et les relie par un réseau commun.",
      "ms": 1000
     },
     {
@@ -1567,6 +1573,10 @@
       {
        "from": "e-orch",
        "to": "e-a2"
+      },
+      {
+       "from": "e-s1b",
+       "to": "e-redis"
       }
      ],
      "hud": [

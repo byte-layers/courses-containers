@@ -43,7 +43,7 @@ a = [
     app("a-s1", "service-1", (-9, -2.5), detail="**service-1** reçoit les demandes et les dépose dans redis. Le nom est neutre exprès : mettez-y votre propre service."),
     app("a-s2", "service-2", (9, -2.5), detail="**service-2** lit la base et affiche les résultats."),
     data("a-redis", "redis", (-9, 4), detail="**redis** garde les tâches en attente."),
-    app("a-w", "worker", (0, 4), detail="L'utilisateur ne voit jamais le **worker** : ce programme prend les tâches une par une et enregistre le résultat."),
+    app("a-w", "worker", (0, 4), detail="Le **worker** travaille en arrière-plan : il prend les tâches une par une et enregistre le résultat."),
     data("a-db", "db", (9, 4), detail="**db**, la base de données, garde les résultats."),
 ]
 step_a = {
@@ -70,8 +70,8 @@ step_a = {
 b = [
     machine("b-m", (3, 0.5), (27, 15)),
     ent("b-user", "actor", (3, -10), tone="n", label="utilisateur"),
-    drives("b-file", "file", "compose.yaml", (-16, 0.5), (6.6, 3.0), label="5 services",
-           detail="Le fichier **compose.yaml** décrit les cinq services : leur image, leurs ports, leurs volumes."),
+    drives("b-file", "file", "compose.yaml", (-16, 0.5), (6.6, 3.0), label="5 conteneurs",
+           detail="Le fichier **compose.yaml** décrit les cinq conteneurs : leur image, leurs ports, leurs volumes."),
     app("b-s1", "service-1", (-5.5, -3)), app("b-s2", "service-2", (11.5, -3)),
     data("b-redis", "redis", (-5.5, 4)), app("b-w", "worker", (3, 4)), data("b-db", "db", (11.5, 4)),
 ]
@@ -203,12 +203,13 @@ step_e = {
         scene(say="On décrit toute l'application **une seule fois**, sans dire sur quelle machine.",
               show=["e-file"], link=[L("e-file", "e-orch")], hud=[hud("copies voulues", 3)]),
         wait(1400),
-        scene(say="L'orchestrateur **choisit les machines** et y fait lancer les conteneurs.",
+        scene(say="L'orchestrateur **choisit les machines**, y fait lancer les conteneurs et les relie par un réseau commun.",
+              link=[L("e-s1b", "e-redis")],
               show=["e-s1a", "e-s1b", "e-s1c", "e-s2", "e-redis", "e-w", "e-db"], hud=[hud("copies en marche", 3)], ms=1000),
         wait(1800),
         scene(say="La machine 2 tombe. L'orchestrateur voit l'écart : **3 copies voulues, 2 en marche**.",
               set=[{"id": "e-m2", "tone": "r", "label": "machine 2 en panne"}] + [{"id": i, "dim": True} for i in ("e-a2", "e-s1b", "e-w")],
-              unlink=[L("e-orch", "e-a2")], hud=[hud("copies en marche", 2, "r")], ms=900),
+              unlink=[L("e-orch", "e-a2"), L("e-s1b", "e-redis")], hud=[hud("copies en marche", 2, "r")], ms=900),
         wait(2000),
         scene(say="Il relance **sur les autres machines** ce qui tournait sur la machine 2.",
               show=["e-s1d", "e-w2"], hud=[hud("copies en marche", 3, None)], ms=1000),

@@ -34,7 +34,7 @@ lesson: assets/orchestrateur.scene.json
 step: application
 ```
 
-`service-1` reçoit les demandes et les dépose dans `redis`. Le `worker`, un programme que l'utilisateur ne voit jamais, les traite une par une et enregistre le résultat dans `db`. `service-2` affiche les résultats. `service-1` et `service-2` sont des noms neutres exprès : mettez à la place les services de votre application. La question est toujours la même : **où et comment faire tourner ces cinq conteneurs ?**
+`service-1` reçoit les demandes et les dépose dans `redis`. Le `worker`, un programme qui travaille en arrière-plan, les traite une par une et enregistre le résultat dans `db`. `service-2` affiche les résultats. `service-1` et `service-2` sont des noms neutres exprès : mettez à la place les services de votre application. La question est toujours la même : **où et comment faire tourner ces cinq conteneurs ?**
 
 ## Compose : tout sur une machine
 
@@ -45,7 +45,7 @@ lesson: assets/orchestrateur.scene.json
 step: compose
 ```
 
-`compose.yaml` décrit les cinq services, et `docker compose up -d` les lance. Compose les met aussi sur un **réseau commun**, où chacun appelle les autres par leur nom : pour appeler Redis, `service-1` utilise simplement le nom `redis`. Pour développer, ou pour une application qui tient sur un serveur, Compose est simple et efficace.
+`compose.yaml` décrit les cinq conteneurs, et `docker compose up -d` les lance. Compose les met aussi sur un **réseau commun**, où chacun appelle les autres par leur nom : pour appeler Redis, `service-1` utilise simplement le nom `redis`. Pour développer, ou pour une application qui tient sur un serveur, Compose est simple et efficace.
 
 ## Plusieurs copies, toujours une machine
 
@@ -56,7 +56,7 @@ lesson: assets/orchestrateur.scene.json
 step: copies
 ```
 
-Une **copie** est un conteneur de plus, lancé à partir de la même image. Elles ne peuvent pas toutes utiliser le même port de la machine : un **proxy**, un programme placé devant elles, reçoit les demandes et les répartit. Si une copie s'arrête, les autres répondent, et Docker peut la relancer grâce à l'option `restart`. Mais si la **machine** tombe, toutes les copies tombent avec elle.
+Une **copie** est un conteneur de plus, lancé à partir de la même image. Les copies ne peuvent pas toutes utiliser le même port de la machine : un **proxy**, un programme placé devant elles, reçoit les demandes et les répartit. Si une copie s'arrête, les autres répondent, et Docker peut la relancer grâce à l'option `restart`. Mais si la **machine** tombe, toutes les copies tombent avec elle.
 
 ## Deux machines, deux fichiers Compose
 
@@ -80,7 +80,7 @@ step: orchestrateur
 
 Les machines qu'il pilote forment un **cluster**. La description qu'on lui donne est l'**état voulu**. Il le compare sans arrêt à ce qui tourne : s'il manque une copie, il en lance une. Il met aussi les conteneurs de toutes les machines sur un réseau commun. Et pour installer une nouvelle version, il peut remplacer les copies **une par une**, sans tout arrêter.
 
-> ⚠️ **Les données ne changent pas de machine avec le conteneur.** Si la machine de `db` tombe, l'orchestrateur peut relancer le conteneur ailleurs, mais les données restent sur le disque de la machine en panne. Il faut donc les protéger à part, par exemple avec une base copiée en continu sur une autre machine, ou hébergée hors du cluster.
+> ⚠️ **Par défaut, les données ne changent pas de machine avec le conteneur.** Si la machine de `db` tombe, l'orchestrateur peut relancer le conteneur ailleurs, mais les données restent sur le disque de la machine en panne. Il faut donc les protéger à part, par exemple avec un stockage réseau, une base copiée en continu sur une autre machine, ou une base hébergée hors du cluster.
 
 ## Swarm, Kubernetes, ou rester sur Compose
 
@@ -90,7 +90,7 @@ Deux orchestrateurs reviennent souvent : **Docker Swarm**, déjà dans Docker, e
 |---|---|---|---|
 | **Machines** | une | une ou plusieurs | une ou plusieurs |
 | **Installation** | avec Docker | déjà dans Docker, à activer | à installer, ou à louer chez un cloud |
-| **Description** | le fichier Compose | le fichier Compose, avec une section en plus | ses propres fichiers, plus nombreux |
+| **Description** | le fichier Compose | un fichier au format Compose, à adapter | ses propres fichiers, plus nombreux |
 | **Convient à** | un serveur, une courte coupure acceptable | une petite équipe, quelques machines | une plateforme, plusieurs équipes |
 
 Un orchestrateur a un **coût** : plusieurs machines à entretenir, et de nouvelles notions à apprendre. On le choisit quand une panne de machine ou la charge le justifie.
@@ -110,7 +110,7 @@ questions:
     explanation: "Une seule machine et une coupure acceptable : un orchestrateur ajouterait du travail sans répondre à un besoin."
   - prompt: "Une petite équipe connaît bien Compose. Sa boutique en ligne doit continuer de répondre quand un de ses trois serveurs tombe."
     answers:
-      - "Docker Swarm, qui reprend le fichier Compose"
+      - "Docker Swarm, avec un fichier au format Compose"
       - "Compose, avec l'option restart"
       - "Compose, avec trois copies sur un serveur"
     correct: 1
@@ -157,7 +157,7 @@ questions:
 - **Compose** lance toute une application sur **une machine**. Plusieurs copies y sont possibles, mais elles tombent ensemble si la machine tombe.
 - Avec **deux machines**, les fichiers, le réseau et la répartition des conteneurs se gèrent à la main.
 - Un **orchestrateur** reçoit un **état voulu**. Il place les conteneurs sur les machines du **cluster**, et il corrige l'écart quand l'un d'eux manque.
-- Les **données** demandent leur propre solution : elles ne suivent pas un conteneur relancé ailleurs.
+- Les **données** demandent leur propre solution : par défaut, elles ne suivent pas un conteneur relancé ailleurs.
 - Pour un seul serveur, **Compose suffit souvent**.
 
 Pour pratiquer : [Déployer sur un cluster Swarm](https://byte-layers.com/fr/skills/docker-swarm). Pour comparer les orchestrateurs : [Pourquoi Kubernetes : face à Swarm, Mesos et Nomad](https://byte-layers.com/fr/bits/why-kubernetes).
